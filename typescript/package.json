@@ -1,0 +1,30 @@
+{
+  "name": "@syncso/sdk",
+  "version": "0.1.0",
+  "description": "Official TypeScript and JavaScript client for the SyncSo API: live events and things to do, searched and recommended.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": ["syncso", "events", "things to do", "local", "search", "api", "sdk", "mcp", "agents"],
+  "homepage": "https://syncso.com/partner-api",
+  "repository": { "type": "git", "url": "git+https://github.com/SyncSo-Inc/syncso-sdk.git", "directory": "typescript" },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

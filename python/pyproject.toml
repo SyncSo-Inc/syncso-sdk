@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "syncso"
+version = "0.1.0"
+description = "Official Python client for the SyncSo API: live events and things to do, searched and recommended."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = ["httpx>=0.25,<1"]
+keywords = ["syncso", "events", "things to do", "local", "search", "api", "sdk", "agents"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Typing :: Typed",
+  "Intended Audience :: Developers",
+]
+
+[project.urls]
+Homepage = "https://syncso.com/partner-api"
+Documentation = "https://syncso.com/partner-api"
+Source = "https://github.com/SyncSo-Inc/syncso-sdk"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/syncso"]

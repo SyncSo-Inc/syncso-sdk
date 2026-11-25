@@ -1,0 +1,254 @@
+/*
+ * Request and response shapes. Requests are typed field by field, because the
+ * API rejects any field it does not know. Responses type the fields most
+ * integrations read and keep the rest open: the full list is in the API docs,
+ * https://syncso.com/partner-api
+ */
+
+// ── Requests ────────────────────────────────────────────────────────────────
+
+/** Exactly one of `city` or `point`. */
+export type Location =
+  | {
+      /** "New York", "San Francisco"; aliases like "NYC" and "SF" work. */
+      city: string;
+      /** A neighborhood or borough inside `city`, e.g. "Williamsburg". */
+      area_text?: string;
+      point?: never;
+    }
+  | {
+      /** A circle. radius_km 0.1–50. Results carry `distance_mi`. */
+      point: { lat: number; lng: number; radius_km: number };
+      city?: never;
+      area_text?: never;
+    };
+
+/**
+ * Local wall-clock time at the place, no offset: "2026-09-05T19:00".
+ * Never `toISOString()` — a trailing Z is rejected.
+ */
+export type LocalDateTime = string;
+
+export interface TimeWindow {
+  /** When they can arrive. The window covers the day this names. */
+  start: LocalDateTime;
+  /** A deadline: events that must be over by then. Leave it out for "that evening". */
+  end?: LocalDateTime;
+  /** The hours they are free that day, without a deadline. */
+  until?: LocalDateTime;
+  /** Repeat the window on every day up to this date, e.g. "2026-09-06". */
+  through?: string;
+}
+
+export interface MediaOptions {
+  /** 0–10, default 3. */
+  images_per_result?: number;
+  /** false for photographs only. */
+  include_ai_generated?: boolean;
+}
+
+export interface SearchRequest {
+  /** Leave it out to browse by place and time alone. A blank string is rejected. */
+  query?: string;
+  location: Location;
+  /** Up to 50 windows. */
+  time_windows?: TimeWindow[];
+  /** 1–100, default 50. */
+  limit?: number;
+  /** `meta.next_cursor` from the previous page, everything else unchanged. */
+  cursor?: string;
+  ranking?: { prefer_popularity?: boolean; prefer_credibility?: boolean; prefer_uniqueness?: boolean };
+  media?: MediaOptions;
+  /** Tag ids from `meta().requirement_tags`, e.g. ["seating:seated", "price_max:40"]. Each is a must. */
+  requirements?: string[];
+  /** Extra fields on each result: "tags" adds tags and vibe_tags, "information" the event page's sections. */
+  include?: Array<"tags" | "information">;
+  /** Older form of two requirements; prefer `requirements`. */
+  filters?: { experiences: { is_free?: boolean; environment_types?: Array<"indoor" | "outdoor" | "mixed"> } };
+}
+
+export interface FeaturedRequest {
+  location: Location;
+  time_windows?: TimeWindow[];
+  /** 1–100, default 20. */
+  limit?: number;
+  cursor?: string;
+  /** "score" (default): strongest first. "time": soonest first. */
+  sort?: "score" | "time";
+  media?: MediaOptions;
+}
+
+export interface AskRequest {
+  /**
+   * What they want, as they would say it, 1–700 characters. Put everything
+   * in — who they are with, budget, a wheelchair, an allergy, a dislike.
+   */
+  message: string;
+  /** A neighborhood, landmark, address or transit line. Use one way of saying where. */
+  place?: string;
+  /** Their position, for "near me". Send both. */
+  lat?: number;
+  lng?: number;
+  /** How far they will go. Default 3 from a point, 5 from an area. */
+  radius_mi?: number;
+  /** Windows you have already resolved, local time. Beats any time in `message`. */
+  when?: Array<{ start: LocalDateTime; end?: LocalDateTime; until?: LocalDateTime }>;
+  /** What is true of them across visits. Reorders; never narrows. */
+  context?: {
+    interests?: string[];
+    preferences?: Array<{ dim: string; value: string; weight?: 1 | 2 | 3 }>;
+  };
+  /** 1–400, default 50. A reason is written for each, and the price follows. */
+  limit?: number;
+  /** false for no `reason` per result: same results, faster, fewer credits. */
+  reasons?: boolean;
+  include?: Array<"tags" | "information">;
+  cursor?: string;
+}
+
+export type LookupOptions = {
+  /** 0–10, default 3. */
+  images?: number;
+  include_ai?: boolean;
+};
+
+// ── Responses ───────────────────────────────────────────────────────────────
+
+export interface Image {
+  url: string;
+  /** "cover" is the one to lead with. */
+  role?: string | null;
+  is_ai_generated?: boolean;
+  /** Some image URLs expire: fetch them, don't store them. */
+  expires_at?: string | null;
+  [key: string]: unknown;
+}
+
+export interface Place {
+  name: string | null;
+  address: string | null;
+  neighborhood: string | null;
+  borough?: string | null;
+  city?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  [key: string]: unknown;
+}
+
+export interface Experience {
+  id: string;
+  title: string;
+  summary: string | null;
+  category: string | null;
+  experience_type: string | null;
+  time: {
+    /** Wall-clock time at the venue, "2026-09-05T21:30:00", or a date alone. */
+    next_start: string | null;
+    next_end: string | null;
+    timezone: string | null;
+    /** A run already open: say "on now, through …". */
+    ongoing?: boolean;
+    matched_timeslots: Array<{ start: string; end: string | null; link?: string | null }>;
+    [key: string]: unknown;
+  };
+  location: Place | null;
+  distance_mi?: number | null;
+  price: { min: number | null; max: number | null; currency: string | null; is_free: boolean | null } | null;
+  booking: { primary_link: string | null; registration_required?: string | null; [key: string]: unknown };
+  media?: { images: Image[] } | null;
+  matched_requirements?: string[];
+  [key: string]: unknown;
+}
+
+export interface SearchResponse {
+  experiences: Experience[];
+  meta: {
+    /** Credits this call cost. */
+    credits_charged: number;
+    /** Pass as `cursor` for the next page; null on the last. */
+    next_cursor?: string | null;
+    /** How the request was read. Check `area_scope` before saying "in Williamsburg". */
+    normalized?: Record<string, unknown>;
+    /** True when the place is outside the cities we cover; `coverage.message` says so. */
+    out_of_area?: boolean;
+    coverage?: { cities: string[]; message: string };
+    latency_ms?: number;
+    [key: string]: unknown;
+  };
+  request_id: string;
+  [key: string]: unknown;
+}
+
+export interface AskResult {
+  id: string;
+  title: string;
+  /** 0–1, how well it answers the ask. */
+  score: number;
+  /** One sentence to the end user, safe to show as is. Absent with `reasons: false`. */
+  reason?: string | null;
+  start: string | null;
+  end: string | null;
+  timezone?: string | null;
+  ongoing?: boolean;
+  location: Place | null;
+  distance_mi?: number | null;
+  price_min?: number | null;
+  price_max?: number | null;
+  currency?: string | null;
+  is_free?: boolean | null;
+  link: string | null;
+  images: string[];
+  summary: string | null;
+  [key: string]: unknown;
+}
+
+export interface AskResponse {
+  /** The opening line — show it first. */
+  understood: string | null;
+  total_in_range: number;
+  /** Ranked. Show them in this order. */
+  results: AskResult[];
+  /** Each inference the ask left open, in a sentence. Show them. */
+  assumptions: string[];
+  window: Record<string, unknown>;
+  place: Record<string, unknown>;
+  /** We need to know where: ask the person, then send one place. */
+  needs_place?: boolean;
+  out_of_area?: boolean;
+  /** Nothing in range really fits: say so. */
+  thin_answer?: boolean;
+  next_cursor?: string | null;
+  meta: { credits_charged: number; results_delivered?: number; elapsed_ms?: number; [key: string]: unknown };
+  request_id: string;
+  [key: string]: unknown;
+}
+
+export type AskStreamEvent =
+  | { event: "meta"; data: { request_id: string; stream_version?: number } }
+  | { event: "stage"; data: { name: "reading" | "placing" | "searching" | "ranking" | "choosing" | string } }
+  | { event: "understood"; data: { text: string } }
+  | { event: "result"; data: { rank: number; item: AskResult } }
+  | { event: "result_patch"; data: { id: string; reason: string } }
+  | { event: "done"; data: Omit<AskResponse, "results"> };
+
+export interface ExperiencesResponse {
+  experiences: Experience[];
+  not_found: string[];
+  meta: { credits_charged: number };
+  request_id: string;
+}
+
+export interface MetaResponse {
+  cities: Array<{ name: string; [key: string]: unknown }>;
+  requirement_tags?: unknown;
+  [key: string]: unknown;
+}
+
+export type CatalogResponse = Record<string, unknown>;
+
+export interface UsageResponse {
+  month: string;
+  requests: Record<string, number>;
+  credits: { balance: number; used_this_month: Record<string, number>; [key: string]: unknown };
+  [key: string]: unknown;
+}
