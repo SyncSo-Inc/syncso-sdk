@@ -25,7 +25,7 @@ import type {
   UsageResponse,
 } from "./types.js";
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 const DEFAULT_BASE_URL = "https://api.syncso.com/v1";
 
 export interface ClientOptions {
@@ -35,7 +35,7 @@ export interface ClientOptions {
   baseURL?: string;
   /**
    * Per-request timeout in milliseconds. Default 60s, and 120s for
-   * `intelligence()`, which reads the whole catalogue and takes 3–15s.
+   * `intelligence()`, which reads the whole catalogue: about 4–7s, a few more with reasons.
    */
   timeout?: number;
   /**
@@ -115,7 +115,8 @@ export class SyncSo {
 
   /**
    * Local Life Intelligence: what someone wants, in a sentence, answered
-   * ranked with a reason for each result. Send the whole ask as one
+   * ranked; `reasons: true` adds a sentence on why each fits, and `effort`
+   * sets how much comes back and what it costs. Send the whole ask as one
    * `message`, and show the results in the order they come back.
    */
   intelligence(body: AskRequest): Promise<AskResponse> {

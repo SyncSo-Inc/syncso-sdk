@@ -48,7 +48,7 @@ await syncso.featured({ location: { city: "New York" }, sort: "time", limit: 20 
 ```
 
 **Local Life Intelligence** — what someone wants, in their own words,
-answered ranked with a sentence on why each result fits.
+answered ranked; ask for `reasons` and each result says why it fits.
 
 ```ts
 const answer = await syncso.intelligence({
@@ -56,16 +56,18 @@ const answer = await syncso.intelligence({
     "Six friends, a birthday this weekend. Two are vegan, one uses a " +
     "wheelchair. Somewhere we can sit and talk. Under $60 a head.",
   place: "Lower East Side",
+  reasons: true,
 });
 console.log(answer.understood);            // show this first
 for (const row of answer.results) {        // in this order
-  console.log(row.title, "—", row.reason);
+  console.log(row.title, row.price_label ?? "", "—", row.reason);
 }
 ```
 
 Put everything you know in `message` — an allergy, a wheelchair, a dislike.
-Send `reasons: false` when you will not show the sentences: same results,
-sooner, fewer credits.
+`effort` sets how much comes back and what it costs: `"low"` (the default) up
+to 100 results for 2–4 credits, `"medium"` up to 150 for 2–5, `"high"` up to
+200 for 2–7. `reasons: true` adds 2 credits per 50 and a few seconds.
 
 Stream it to show each result as it is decided:
 

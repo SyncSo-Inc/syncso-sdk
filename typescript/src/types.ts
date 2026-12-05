@@ -61,11 +61,21 @@ export interface SearchRequest {
   media?: MediaOptions;
   /** Tag ids from `meta().requirement_tags`, e.g. ["seating:seated", "price_max:40"]. Each is a must. */
   requirements?: string[];
-  /** Extra fields on each result: "tags" adds tags and vibe_tags, "information" the event page's sections. */
-  include?: Array<"tags" | "information">;
+  /** Extra fields on each result: "tags" adds tags and vibe_tags, "information" the event page's sections, "hosts" who is behind it, "audience_fit" who it is for. */
+  include?: Includable[];
   /** Older form of two requirements; prefer `requirements`. */
   filters?: { experiences: { is_free?: boolean; environment_types?: Array<"indoor" | "outdoor" | "mixed"> } };
 }
+
+/** Fields a result leaves out unless asked for. */
+export type Includable = "tags" | "information" | "hosts" | "audience_fit";
+
+/**
+ * How much a Local Life Intelligence answer may carry, and so what it costs:
+ * "low" (the default) up to 100 results, 2–4 credits; "medium" up to 150,
+ * 2–5; "high" up to 200, the first 50 with a reason, 2–7.
+ */
+export type Effort = "low" | "medium" | "high";
 
 export interface FeaturedRequest {
   location: Location;
@@ -98,11 +108,21 @@ export interface AskRequest {
     interests?: string[];
     preferences?: Array<{ dim: string; value: string; weight?: 1 | 2 | 3 }>;
   };
-  /** 1–400, default 50. A reason is written for each, and the price follows. */
+  /** How much the answer may carry; see `Effort`. Default "low". */
+  effort?: Effort;
+  /** Leave it out: as many as the ask has answers, never fewer than 50, never more than `effort` carries. */
   limit?: number;
-  /** false for no `reason` per result: same results, faster, fewer credits. */
+  /**
+   * true: a `reason` on every result that answers the ask, 2 credits per 50
+   * and a few seconds more. false: none. Left out, `effort` decides: none at
+   * "low" and "medium", the first 50 at "high".
+   */
   reasons?: boolean;
-  include?: Array<"tags" | "information">;
+  /** false leaves `link` off every result, and off the price. */
+  links?: boolean;
+  /** true: images on every result; false: on none. Left out, `effort` decides. */
+  images?: boolean;
+  include?: Includable[];
   cursor?: string;
 }
 
@@ -182,21 +202,21 @@ export interface SearchResponse {
 export interface AskResult {
   id: string;
   title: string;
-  /** 0–1, how well it answers the ask. */
-  score: number;
-  /** One sentence to the end user, safe to show as is. Absent with `reasons: false`. */
+  /** true when it answers the ask; false when it is only near it. Recommend the first group. */
+  fits?: boolean;
+  /** One sentence to the end user, safe to show as is. Present where `reasons` / `effort` put one. */
   reason?: string | null;
   start: string | null;
   end: string | null;
   timezone?: string | null;
   ongoing?: boolean;
+  matched_timeslots?: Array<{ start: string; end: string | null; link?: string | null }>;
   location: Place | null;
   distance_mi?: number | null;
-  price_min?: number | null;
-  price_max?: number | null;
-  currency?: string | null;
-  is_free?: boolean | null;
-  link: string | null;
+  /** The price, ready to show: "Free", "$25", "$10–$40", "From $25", "Up to $40". Null when unknown. */
+  price_label?: string | null;
+  link?: string | null;
+  /** Empty on the results `effort` / `images` leave them off. */
   images: string[];
   summary: string | null;
   [key: string]: unknown;
@@ -217,8 +237,19 @@ export interface AskResponse {
   out_of_area?: boolean;
   /** Nothing in range really fits: say so. */
   thin_answer?: boolean;
+  /** Subjects the ask named that nothing in range answered. Say which part has no answer. */
+  unanswered_topics?: string[];
   next_cursor?: string | null;
-  meta: { credits_charged: number; results_delivered?: number; elapsed_ms?: number; [key: string]: unknown };
+  meta: {
+    credits_charged: number;
+    /** The effort the answer was laid out at. */
+    effort?: Effort;
+    results_delivered?: number;
+    /** How many results answer the ask in all. */
+    results_fitting?: number;
+    elapsed_ms?: number;
+    [key: string]: unknown;
+  };
   request_id: string;
   [key: string]: unknown;
 }
