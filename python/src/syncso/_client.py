@@ -24,7 +24,7 @@ from ._errors import SyncSoConnectionError, SyncSoError
 from ._version import __version__
 
 DEFAULT_BASE_URL = "https://api.syncso.com/v1"
-# Local Life Intelligence reads the whole catalogue: 3-15 s, sometimes more.
+# Local Life Intelligence reads the whole catalogue: about 4-7 s, a few more with reasons.
 SLOW_TIMEOUT = 120.0
 DEFAULT_TIMEOUT = 60.0
 
@@ -172,10 +172,15 @@ class SyncSo(_Base):
         return self._request("POST", "/featured", _body({"location": location, **fields}))
 
     def intelligence(self, message: str, **fields: Any) -> Dict[str, Any]:
-        """Local Life Intelligence: the whole ask as one sentence, answered ranked, a reason for each.
+        """Local Life Intelligence: the whole ask as one sentence, answered ranked.
 
         Show `understood` first and the results in the order they come back.
-        Other fields: place, lat, lng, radius_mi, when, context, limit, reasons, include, cursor.
+        Other fields: place, lat, lng, radius_mi, when, context, effort, limit,
+        reasons, links, images, include, cursor. ``effort`` is "low" (default,
+        up to 100 results, 2-4 credits), "medium" (up to 150, 2-5) or "high"
+        (up to 200, the first 50 with a reason, 2-7). ``reasons=True`` puts a
+        sentence on why it fits on every result, 2 credits per 50; each row's
+        price is ``price_label``.
         """
         return self._request("POST", "/intelligence", _body({"message": message, **fields}), slow=True)
 

@@ -2,7 +2,7 @@
 
 Official clients for the [SyncSo API](https://syncso.com/partner-api): live
 events and things to do across New York and the San Francisco Bay Area —
-searched, curated, and recommended with a reason for each.
+searched, curated, and recommended.
 
 | Language | Install | Source |
 |---|---|---|
