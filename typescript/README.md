@@ -45,6 +45,9 @@ and above; 1 credit per 20 results.
 
 ```ts
 await syncso.featured({ location: { city: "New York" }, sort: "time", limit: 20 });
+
+// With `categories`: everything in those categories, featured ones first. Same price.
+await syncso.featured({ location: { city: "New York" }, categories: ["Comedy", "Music"] });
 ```
 
 **Local Life Intelligence** — what someone wants, in their own words,
