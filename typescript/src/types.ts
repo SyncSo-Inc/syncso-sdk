@@ -53,7 +53,7 @@ export interface SearchRequest {
   location: Location;
   /** Up to 50 windows. */
   time_windows?: TimeWindow[];
-  /** 1–100, default 50. */
+  /** 1–200, default 50. */
   limit?: number;
   /** `meta.next_cursor` from the previous page, everything else unchanged. */
   cursor?: string;
@@ -80,7 +80,7 @@ export type Effort = "low" | "medium" | "high";
 export interface FeaturedRequest {
   location: Location;
   time_windows?: TimeWindow[];
-  /** 1–100, default 20. */
+  /** 1–200, default 20. */
   limit?: number;
   cursor?: string;
   /** "score" (default): strongest first. "time": soonest first. */
