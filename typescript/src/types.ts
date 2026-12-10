@@ -85,6 +85,11 @@ export interface FeaturedRequest {
   cursor?: string;
   /** "score" (default): strongest first. "time": soonest first. */
   sort?: "score" | "time";
+  /**
+   * One to five names from `/meta` `categories`. Left out: the featured pool.
+   * Sent: every experience filed under any of them, featured ones first.
+   */
+  categories?: string[];
   media?: MediaOptions;
 }
 
@@ -160,6 +165,8 @@ export interface Experience {
   title: string;
   summary: string | null;
   category: string | null;
+  /** Every category it is filed under, `category` first: one name for most, two for some. */
+  categories?: string[];
   experience_type: string | null;
   time: {
     /** Wall-clock time at the venue, "2026-09-05T21:30:00", or a date alone. */
