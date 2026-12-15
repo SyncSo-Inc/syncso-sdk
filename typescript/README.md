@@ -19,7 +19,7 @@ const syncso = new SyncSo();
 const { experiences } = await syncso.search({
   query: "live jazz",
   location: { city: "New York" },
-  time_windows: [{ start: "2026-11-25T19:00", end: "2026-11-25T23:59" }],
+  time_windows: [{ start: "2027-01-13T19:00", end: "2027-01-13T23:59" }],
 });
 for (const e of experiences) console.log(e.title, e.time.next_start, e.booking.primary_link);
 ```
@@ -40,13 +40,13 @@ await syncso.search({
 });
 ```
 
-**Featured** — our curated picks for a place and time, no query. Starter plan
-and above; 1 credit per 20 results.
+**Picked** (`featured()`) — our picks for a place and time, no query. Starter plan
+and above; 1 credit per 10 results.
 
 ```ts
 await syncso.featured({ location: { city: "New York" }, sort: "time", limit: 20 });
 
-// With `categories`: everything in those categories, featured ones first. Same price.
+// With `categories`: everything in those categories, our picks first. Same price.
 await syncso.featured({ location: { city: "New York" }, categories: ["Comedy", "Music"] });
 ```
 
@@ -84,8 +84,6 @@ for await (const ev of syncso.intelligenceStream({ message: "Comedy tonight in t
 ## Also
 
 ```ts
-await syncso.experience(id);            // one experience, every field (free)
-await syncso.experiences([id1, id2]);   // up to 20 (free)
 await syncso.meta();                    // cities, and the requirement tags Search takes
 await syncso.catalog();                 // how many experiences each city holds
 await syncso.usage();                   // this month's requests and credits
@@ -119,7 +117,7 @@ throws `SyncSoConnectionError`.
 
 ## Three things that trip people up
 
-- **Times are local to the city, with no offset.** `"2026-11-25T19:00"`, never
+- **Times are local to the city, with no offset.** `"2027-01-13T19:00"`, never
   `toISOString()` — a trailing `Z` is rejected. Response times are wall-clock
   at the venue too: don't put them in a `Date`.
 - **A blank `query` is a `422`.** To browse, leave `query` out.
