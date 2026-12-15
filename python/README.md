@@ -19,7 +19,7 @@ syncso = SyncSo()
 r = syncso.search(
     query="live jazz",
     location={"city": "New York"},
-    time_windows=[{"start": "2026-11-25T19:00", "end": "2026-11-25T23:59"}],
+    time_windows=[{"start": "2027-01-13T19:00", "end": "2027-01-13T23:59"}],
 )
 for e in r["experiences"]:
     print(e["title"], e["time"]["next_start"], e["booking"]["primary_link"])
@@ -40,13 +40,13 @@ syncso.search(
 )
 ```
 
-**Featured** — our curated picks for a place and time, no query. Starter plan
-and above; 1 credit per 20 results.
+**Picked** (`featured()`) — our picks for a place and time, no query. Starter plan
+and above; 1 credit per 10 results.
 
 ```python
 syncso.featured(location={"city": "New York"}, sort="time", limit=20)
 
-# With `categories`: everything in those categories, featured ones first. Same price.
+# With `categories`: everything in those categories, our picks first. Same price.
 syncso.featured(location={"city": "New York"}, categories=["Comedy", "Music"])
 ```
 
@@ -83,8 +83,6 @@ for ev in syncso.intelligence_stream("Comedy tonight in the East Village"):
 ## Also
 
 ```python
-syncso.experience(id)            # one experience, every field (free)
-syncso.experiences([id1, id2])   # up to 20 (free)
 syncso.meta()                    # cities, and the requirement tags Search takes
 syncso.catalog()                 # how many experiences each city holds
 syncso.usage()                   # this month's requests and credits
@@ -126,7 +124,7 @@ answer raises `SyncSoConnectionError`.
 
 ## Three things that trip people up
 
-- **Times are local to the city, with no offset.** `"2026-11-25T19:00"`, never
+- **Times are local to the city, with no offset.** `"2027-01-13T19:00"`, never
   `datetime.utcnow().isoformat()` — a `Z` is rejected. Response times are
   wall-clock at the venue too.
 - **A blank `query` is a `422`.** To browse, leave `query` out.
