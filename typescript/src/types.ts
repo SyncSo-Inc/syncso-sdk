@@ -175,13 +175,19 @@ export interface Experience {
     timezone: string | null;
     /** A run already open: say "on now, through …". */
     ongoing?: boolean;
-    matched_timeslots: Array<{ start: string; end: string | null; link?: string | null }>;
+    /**
+     * `links`: the occurrence's one or two pages. The event's official page
+     * first; when that page does not show this occurrence, a page that does.
+     * Until 2026-12-15 each occurrence carried one `link` instead.
+     */
+    matched_timeslots: Array<{ start: string; end: string | null; links?: string[] }>;
     [key: string]: unknown;
   };
   location: Place | null;
   distance_mi?: number | null;
   price: { min: number | null; max: number | null; currency: string | null; is_free: boolean | null } | null;
-  booking: { primary_link: string | null; registration_required?: string | null; [key: string]: unknown };
+  /** `links`: only on an experience with a single occurrence, that occurrence's one or two pages. */
+  booking: { primary_link: string | null; links?: string[]; registration_required?: string | null; [key: string]: unknown };
   media?: { images: Image[] } | null;
   matched_requirements?: string[];
   [key: string]: unknown;
@@ -217,7 +223,8 @@ export interface AskResult {
   end: string | null;
   timezone?: string | null;
   ongoing?: boolean;
-  matched_timeslots?: Array<{ start: string; end: string | null; link?: string | null }>;
+  /** `links`: the occurrence's one or two pages, the official page first. Absent on a row past the ones `links` paid for. */
+  matched_timeslots?: Array<{ start: string; end: string | null; links?: string[] }>;
   location: Place | null;
   distance_mi?: number | null;
   /** The price, ready to show: "Free", "$25", "$10–$40", "From $25", "Up to $40". Null when unknown. */

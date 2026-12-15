@@ -25,7 +25,7 @@ import type {
   UsageResponse,
 } from "./types.js";
 
-export const VERSION = "0.3.0";
+export const VERSION = "0.4.0";
 const DEFAULT_BASE_URL = "https://api.syncso.com/v1";
 
 export interface ClientOptions {
