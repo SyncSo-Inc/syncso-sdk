@@ -168,7 +168,7 @@ class SyncSo(_Base):
         return self._request("POST", "/search", _body({"query": query, "location": location, **fields}))
 
     def featured(self, *, location: Dict[str, Any], **fields: Any) -> Dict[str, Any]:
-        """Curated picks for a place and time, no query. Starter plan and above.
+        """Curated picks for a place and time, no query. On every plan.
 
         With `categories` (one to five names from `/meta`): everything in
         those categories, featured ones first. Other fields: time_windows,

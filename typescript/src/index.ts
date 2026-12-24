@@ -108,7 +108,7 @@ export class SyncSo {
     return this.request("POST", "/search", body);
   }
 
-  /** Curated picks for a place and time, no query. Starter plan and above. */
+  /** Curated picks for a place and time, no query. On every plan. */
   featured(body: FeaturedRequest): Promise<SearchResponse> {
     return this.request("POST", "/featured", body);
   }
