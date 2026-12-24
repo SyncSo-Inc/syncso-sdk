@@ -40,8 +40,8 @@ syncso.search(
 )
 ```
 
-**Picked** (`featured()`) — our picks for a place and time, no query. Starter plan
-and above; 1 credit per 10 results.
+**Picked** (`featured()`) — our picks for a place and time, no query. On every
+plan, free included; 1 credit per 10 results.
 
 ```python
 syncso.featured(location={"city": "New York"}, sort="time", limit=20)
@@ -111,8 +111,8 @@ from syncso import SyncSoError
 try:
     syncso.featured(location={"city": "New York"})
 except SyncSoError as e:
-    e.status       # 403
-    e.code         # "forbidden_tier"
+    e.status       # 402
+    e.code         # "insufficient_credits"
     e.request_id   # quote this to support
 ```
 

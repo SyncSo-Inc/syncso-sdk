@@ -40,8 +40,8 @@ await syncso.search({
 });
 ```
 
-**Picked** (`featured()`) — our picks for a place and time, no query. Starter plan
-and above; 1 credit per 10 results.
+**Picked** (`featured()`) — our picks for a place and time, no query. On every
+plan, free included; 1 credit per 10 results.
 
 ```ts
 await syncso.featured({ location: { city: "New York" }, sort: "time", limit: 20 });
@@ -102,8 +102,8 @@ try {
   await syncso.featured({ location: { city: "New York" } });
 } catch (err) {
   if (err instanceof SyncSoError) {
-    err.status;     // 403
-    err.code;       // "forbidden_tier"
+    err.status;     // 402
+    err.code;       // "insufficient_credits"
     err.requestId;  // quote this to support
   }
 }
