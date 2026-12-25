@@ -91,8 +91,8 @@ export type Includable = "tags" | "information" | "hosts" | "audience_fit";
 
 /**
  * How many results a Local Life Intelligence answer may carry: "low" (the
- * default) up to 100, "high" up to 200. Charged for the results that answer
- * the ask, not for the setting: from 2–3 credits at low and 2–5 at high with
+ * default) up to 100, "high" up to 200. Charged for the results that
+ * come back, not for the setting: from 2–3 credits at low and 2–5 at high with
  * `detail: "basic"`, 2–6 and 2–11 with "full". "medium" (150) still works.
  */
 export type Effort = "low" | "medium" | "high";
@@ -288,8 +288,6 @@ export interface AskResponse {
     effort?: Effort;
     /** Which row was answered. */
     detail?: Detail;
-    /** How many results on this page were charged: ones marked `fit: "no"` on a first page are free. */
-    results_charged?: number;
     results_delivered?: number;
     /** How many results answer the ask in all. */
     results_fitting?: number;
