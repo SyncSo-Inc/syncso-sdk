@@ -90,9 +90,10 @@ export type Detail = "basic" | "full";
 export type Includable = "tags" | "information" | "hosts" | "audience_fit";
 
 /**
- * How much a Local Life Intelligence answer may carry, and so what it costs:
- * "low" (the default) up to 100 results, 2–4 credits; "medium" up to 150,
- * 2–5; "high" up to 200, the first 50 with a reason, 2–7.
+ * How many results a Local Life Intelligence answer may carry: "low" (the
+ * default) up to 100, "high" up to 200. Charged for the results that answer
+ * the ask, not for the setting: from 2–3 credits at low and 2–5 at high with
+ * `detail: "basic"`, 2–6 and 2–11 with "full". "medium" (150) still works.
  */
 export type Effort = "low" | "medium" | "high";
 
@@ -132,19 +133,24 @@ export interface AskRequest {
     interests?: string[];
     preferences?: Array<{ dim: string; value: string; weight?: 1 | 2 | 3 }>;
   };
-  /** How much the answer may carry; see `Effort`. Default "low". */
+  /** How many results the answer may carry; see `Effort`. Default "low". */
   effort?: Effort;
+  /**
+   * What each result carries, and so its price. "basic" (default): 1 credit
+   * per 50 results. "full": 1 per 20, with images, coordinates, page details
+   * and detailed host descriptions. Either way, 1 more for the choosing.
+   */
+  detail?: Detail;
   /** Leave it out: as many as the ask has answers, never fewer than 50, never more than `effort` carries. */
   limit?: number;
   /**
    * true: a `reason` on every result that answers the ask, 2 credits per 50
-   * and a few seconds more. false: none. Left out, `effort` decides: none at
-   * "low" and "medium", the first 50 at "high".
+   * and a few seconds more. Left out: none.
    */
   reasons?: boolean;
-  /** false leaves `link` off every result, and off the price. */
+  /** false leaves `link` off every result. The price is the same. */
   links?: boolean;
-  /** true: images on every result; false: on none. Left out, `effort` decides. */
+  /** false leaves `images` off a "full" answer. true is refused on a "basic" one. */
   images?: boolean;
   include?: Includable[];
   cursor?: string;
@@ -240,21 +246,21 @@ export interface AskResult {
   title: string;
   /** true when it answers the ask; false when it is only near it. Recommend the first group. */
   fits?: boolean;
-  /** One sentence to the end user, safe to show as is. Present where `reasons` / `effort` put one. */
+  /** One sentence to the end user, safe to show as is. Present with `reasons: true`, on results that answer the ask. */
   reason?: string | null;
   start: string | null;
   end: string | null;
   timezone?: string | null;
   ongoing?: boolean;
-  /** `links`: the occurrence's one or two pages, the official page first. Absent on a row past the ones `links` paid for. */
+  /** `links`: the occurrence's one or two pages, the official page first. `links` is absent with `links: false`. */
   matched_timeslots?: Array<{ start: string; end: string | null; links?: string[] }>;
   location: Place | null;
   distance_mi?: number | null;
   /** The price, ready to show: "Free", "$25", "$10–$40", "From $25", "Up to $40". Null when unknown. */
   price_label?: string | null;
   link?: string | null;
-  /** Empty on the results `effort` / `images` leave them off. */
-  images: string[];
+  /** With `detail: "full"`. The cover first. */
+  images?: string[];
   summary: string | null;
   [key: string]: unknown;
 }
@@ -279,8 +285,11 @@ export interface AskResponse {
   next_cursor?: string | null;
   meta: {
     credits_charged: number;
-    /** The effort the answer was laid out at. */
     effort?: Effort;
+    /** Which row was answered. */
+    detail?: Detail;
+    /** How many results on this page were charged: ones marked `fit: "no"` on a first page are free. */
+    results_charged?: number;
     results_delivered?: number;
     /** How many results answer the ask in all. */
     results_fitting?: number;

@@ -75,9 +75,11 @@ for row in answer["results"]:             # in this order
 ```
 
 Put everything you know in the message — an allergy, a wheelchair, a dislike.
-`effort` sets how much comes back and what it costs: `"low"` (the default) up
-to 100 results for 2–4 credits, `"medium"` up to 150 for 2–5, `"high"` up to
-200 for 2–7. `reasons=True` adds 2 credits per 50 and a few seconds.
+`effort` sets how many results: `"low"` (the default) up to 100, `"high"` up to
+200. `detail` sets what each carries: `"full"` adds images, coordinates, page
+details and detailed host descriptions. From 2–3 credits at low and 2–5 at high
+in `"basic"` (the default), 2–6 and 2–11 in `"full"`. `reasons=True` adds 2 credits
+per 50 and a few seconds.
 
 Stream it to show each result as it is decided:
 

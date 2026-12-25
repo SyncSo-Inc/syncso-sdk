@@ -115,8 +115,8 @@ export class SyncSo {
 
   /**
    * Local Life Intelligence: what someone wants, in a sentence, answered
-   * ranked; `reasons: true` adds a sentence on why each fits, and `effort`
-   * sets how much comes back and what it costs. Send the whole ask as one
+   * ranked. `effort` sets how many results, `detail` what each carries, and
+   * `reasons: true` adds a sentence on why each fits. Send the whole ask as one
    * `message`, and show the results in the order they come back.
    */
   intelligence(body: AskRequest): Promise<AskResponse> {
