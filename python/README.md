@@ -42,7 +42,8 @@ syncso.search(
 
 By default (`detail` is `"basic"`) a result carries its title, summary, time,
 place, price and links. With `"full"` it also carries images, coordinates, the
-event page's own details and who is behind it, for 1 credit per 20 results:
+event page's own details and detailed host descriptions, for 1 credit per 20
+results:
 
 ```python
 syncso.search(query="live jazz", location={"city": "New York"}, detail="full")

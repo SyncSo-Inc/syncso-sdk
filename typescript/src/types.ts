@@ -81,8 +81,8 @@ export interface SearchRequest {
  * How much a Search result carries. "basic" (the default): title, summary,
  * time, place, price and links, 1 credit per 50 results. "full" adds images,
  * `lat`/`lng`, `information` (the event page's own sections) and `hosts` (who
- * is behind it), 1 credit per 20. A field "basic" leaves out is absent, not
- * null.
+ * is behind it, with a detailed description of each), 1 credit per 20. A field
+ * "basic" leaves out is absent, not null.
  */
 export type Detail = "basic" | "full";
 

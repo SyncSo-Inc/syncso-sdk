@@ -163,7 +163,8 @@ class SyncSo(_Base):
         """Events and things to do for a query, place and time, ranked. 1 credit per 50 results.
 
         ``detail="full"`` adds images, coordinates, the event page's details
-        and hosts to each result: 1 credit per 20 results, 20 by default.
+        and detailed host descriptions to each result: 1 credit per 20
+        results, 20 by default.
         Leave `query` out to browse by place and time alone. Other fields:
         time_windows, limit, cursor, ranking, media, requirements, include.
         """
