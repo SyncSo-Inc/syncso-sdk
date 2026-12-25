@@ -53,19 +53,38 @@ export interface SearchRequest {
   location: Location;
   /** Up to 50 windows. */
   time_windows?: TimeWindow[];
-  /** 1–200, default 50. */
+  /**
+   * How much each result carries, and so what it costs; see `Detail`.
+   * Default "basic". Keep it the same on every page of a cursor.
+   */
+  detail?: Detail;
+  /** 1–200. Default 50, or 20 with `detail: "full"`. */
   limit?: number;
   /** `meta.next_cursor` from the previous page, everything else unchanged. */
   cursor?: string;
   ranking?: { prefer_popularity?: boolean; prefer_credibility?: boolean; prefer_uniqueness?: boolean };
+  /** With `detail: "full"`: how many images each result carries. */
   media?: MediaOptions;
   /** Tag ids from `meta().requirement_tags`, e.g. ["seating:seated", "price_max:40"]. Each is a must. */
   requirements?: string[];
-  /** Extra fields on each result: "tags" adds tags and vibe_tags, "information" the event page's sections, "hosts" who is behind it, "audience_fit" who it is for. */
+  /**
+   * Extra fields on each result, at no extra credit: "tags" adds tags and
+   * vibe_tags, "audience_fit" who it is for. "information" and "hosts" come
+   * with `detail: "full"`, and are refused on a "basic" request.
+   */
   include?: Includable[];
   /** Older form of two requirements; prefer `requirements`. */
   filters?: { experiences: { is_free?: boolean; environment_types?: Array<"indoor" | "outdoor" | "mixed"> } };
 }
+
+/**
+ * How much a Search result carries. "basic" (the default): title, summary,
+ * time, place, price and links, 1 credit per 50 results. "full" adds images,
+ * `lat`/`lng`, `information` (the event page's own sections) and `hosts` (who
+ * is behind it), 1 credit per 20. A field "basic" leaves out is absent, not
+ * null.
+ */
+export type Detail = "basic" | "full";
 
 /** Fields a result leaves out unless asked for. */
 export type Includable = "tags" | "information" | "hosts" | "audience_fit";
@@ -155,6 +174,7 @@ export interface Place {
   neighborhood: string | null;
   borough?: string | null;
   city?: string | null;
+  /** On Search, with `detail: "full"`. */
   lat?: number | null;
   lng?: number | null;
   [key: string]: unknown;
@@ -188,6 +208,7 @@ export interface Experience {
   price: { min: number | null; max: number | null; currency: string | null; is_free: boolean | null } | null;
   /** `links`: only on an experience with a single occurrence, that occurrence's one or two pages. */
   booking: { primary_link: string | null; links?: string[]; registration_required?: string | null; [key: string]: unknown };
+  /** On Search, with `detail: "full"`. */
   media?: { images: Image[] } | null;
   matched_requirements?: string[];
   [key: string]: unknown;
@@ -198,6 +219,8 @@ export interface SearchResponse {
   meta: {
     /** Credits this call cost. */
     credits_charged: number;
+    /** On Search: what each result carries. */
+    detail?: Detail;
     /** Pass as `cursor` for the next page; null on the last. */
     next_cursor?: string | null;
     /** How the request was read. Check `area_scope` before saying "in Williamsburg". */

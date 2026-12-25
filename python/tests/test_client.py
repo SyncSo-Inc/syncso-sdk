@@ -19,10 +19,10 @@ def test_sends_key_body_and_drops_none():
         seen["body"] = json.loads(req.content)
         return httpx.Response(200, json={"experiences": [], "meta": {"credits_charged": 1}})
 
-    client(handler).search(location={"city": "New York"}, limit=5)
+    client(handler).search(location={"city": "New York"}, detail="full", limit=5)
     assert seen["url"] == "https://api.syncso.com/v1/search"
     assert seen["auth"] == "Bearer k"
-    assert seen["body"] == {"location": {"city": "New York"}, "limit": 5}  # query=None left out
+    assert seen["body"] == {"location": {"city": "New York"}, "detail": "full", "limit": 5}  # query=None left out
 
 
 def test_retries_after_rate_limit():
