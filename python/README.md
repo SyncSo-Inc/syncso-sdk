@@ -40,6 +40,15 @@ syncso.search(
 )
 ```
 
+By default (`detail` is `"basic"`) a result carries its title, summary, time,
+place, price and links. With `"full"` it also carries images, coordinates, the
+event page's own details and detailed host descriptions, for 1 credit per 20
+results:
+
+```python
+syncso.search(query="live jazz", location={"city": "New York"}, detail="full")
+```
+
 **Picked** (`featured()`) — our picks for a place and time, no query. On every
 plan, free included; 1 credit per 10 results.
 
@@ -66,9 +75,11 @@ for row in answer["results"]:             # in this order
 ```
 
 Put everything you know in the message — an allergy, a wheelchair, a dislike.
-`effort` sets how much comes back and what it costs: `"low"` (the default) up
-to 100 results for 2–4 credits, `"medium"` up to 150 for 2–5, `"high"` up to
-200 for 2–7. `reasons=True` adds 2 credits per 50 and a few seconds.
+`effort` sets how many results: `"low"` (the default) up to 100, `"high"` up to
+200. `detail` sets what each carries: `"full"` adds images, coordinates, page
+details and detailed host descriptions. From 2–3 credits at low and 2–5 at high
+in `"basic"` (the default), 2–6 and 2–11 in `"full"`. `reasons=True` adds 2 credits
+per 50 and a few seconds.
 
 Stream it to show each result as it is decided:
 

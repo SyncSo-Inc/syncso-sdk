@@ -162,6 +162,9 @@ class SyncSo(_Base):
     def search(self, *, location: Dict[str, Any], query: Optional[str] = None, **fields: Any) -> Dict[str, Any]:
         """Events and things to do for a query, place and time, ranked. 1 credit per 50 results.
 
+        ``detail="full"`` adds images, coordinates, the event page's details
+        and detailed host descriptions to each result: 1 credit per 20
+        results, 20 by default.
         Leave `query` out to browse by place and time alone. Other fields:
         time_windows, limit, cursor, ranking, media, requirements, include.
         """
@@ -180,12 +183,14 @@ class SyncSo(_Base):
         """Local Life Intelligence: the whole ask as one sentence, answered ranked.
 
         Show `understood` first and the results in the order they come back.
-        Other fields: place, lat, lng, radius_mi, when, context, effort, limit,
-        reasons, links, images, include, cursor. ``effort`` is "low" (default,
-        up to 100 results, 2-4 credits), "medium" (up to 150, 2-5) or "high"
-        (up to 200, the first 50 with a reason, 2-7). ``reasons=True`` puts a
-        sentence on why it fits on every result, 2 credits per 50; each row's
-        price is ``price_label``.
+        Other fields: place, lat, lng, radius_mi, when, context, effort,
+        detail, limit, reasons, links, images, include, cursor. ``effort`` is
+        "low" (default, up to 100 results) or "high" (up to 200). ``detail`` is
+        "basic" (default) or "full", which adds images, coordinates, page
+        details and detailed host descriptions. From 2-3 credits at low and 2-5
+        at high in basic, 2-6 and 2-11 in full. ``reasons=True`` puts a sentence
+        on why it fits on every result that answers, 2 credits per 50; each
+        row's price is ``price_label``.
         """
         return self._request("POST", "/intelligence", _body({"message": message, **fields}), slow=True)
 

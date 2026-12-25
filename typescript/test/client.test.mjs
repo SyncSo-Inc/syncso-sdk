@@ -19,10 +19,10 @@ function fakeFetch(answers) {
 test("sends the key, the body and the base URL", async () => {
   const { f, calls } = fakeFetch([json(200, { experiences: [], meta: { credits_charged: 1 }, request_id: "r" })]);
   const s = new SyncSo({ apiKey: "k", fetch: f });
-  await s.search({ query: "jazz", location: { city: "New York" } });
+  await s.search({ query: "jazz", location: { city: "New York" }, detail: "full" });
   assert.equal(calls[0].url, "https://api.syncso.com/v1/search");
   assert.equal(calls[0].init.headers.Authorization, "Bearer k");
-  assert.deepEqual(JSON.parse(calls[0].init.body), { query: "jazz", location: { city: "New York" } });
+  assert.deepEqual(JSON.parse(calls[0].init.body), { query: "jazz", location: { city: "New York" }, detail: "full" });
 });
 
 test("waits Retry-After and retries a rate limit", async () => {

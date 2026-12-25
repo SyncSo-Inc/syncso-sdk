@@ -53,27 +53,47 @@ export interface SearchRequest {
   location: Location;
   /** Up to 50 windows. */
   time_windows?: TimeWindow[];
-  /** 1–200, default 50. */
+  /**
+   * How much each result carries, and so what it costs; see `Detail`.
+   * Default "basic". Keep it the same on every page of a cursor.
+   */
+  detail?: Detail;
+  /** 1–200. Default 50, or 20 with `detail: "full"`. */
   limit?: number;
   /** `meta.next_cursor` from the previous page, everything else unchanged. */
   cursor?: string;
   ranking?: { prefer_popularity?: boolean; prefer_credibility?: boolean; prefer_uniqueness?: boolean };
+  /** With `detail: "full"`: how many images each result carries. */
   media?: MediaOptions;
   /** Tag ids from `meta().requirement_tags`, e.g. ["seating:seated", "price_max:40"]. Each is a must. */
   requirements?: string[];
-  /** Extra fields on each result: "tags" adds tags and vibe_tags, "information" the event page's sections, "hosts" who is behind it, "audience_fit" who it is for. */
+  /**
+   * Extra fields on each result, at no extra credit: "tags" adds tags and
+   * vibe_tags, "audience_fit" who it is for. "information" and "hosts" come
+   * with `detail: "full"`, and are refused on a "basic" request.
+   */
   include?: Includable[];
   /** Older form of two requirements; prefer `requirements`. */
   filters?: { experiences: { is_free?: boolean; environment_types?: Array<"indoor" | "outdoor" | "mixed"> } };
 }
 
+/**
+ * How much a Search result carries. "basic" (the default): title, summary,
+ * time, place, price and links, 1 credit per 50 results. "full" adds images,
+ * `lat`/`lng`, `information` (the event page's own sections) and `hosts` (who
+ * is behind it, with a detailed description of each), 1 credit per 20. A field
+ * "basic" leaves out is absent, not null.
+ */
+export type Detail = "basic" | "full";
+
 /** Fields a result leaves out unless asked for. */
 export type Includable = "tags" | "information" | "hosts" | "audience_fit";
 
 /**
- * How much a Local Life Intelligence answer may carry, and so what it costs:
- * "low" (the default) up to 100 results, 2–4 credits; "medium" up to 150,
- * 2–5; "high" up to 200, the first 50 with a reason, 2–7.
+ * How many results a Local Life Intelligence answer may carry: "low" (the
+ * default) up to 100, "high" up to 200. Charged for the results that
+ * come back, not for the setting: from 2–3 credits at low and 2–5 at high with
+ * `detail: "basic"`, 2–6 and 2–11 with "full". "medium" (150) still works.
  */
 export type Effort = "low" | "medium" | "high";
 
@@ -113,19 +133,24 @@ export interface AskRequest {
     interests?: string[];
     preferences?: Array<{ dim: string; value: string; weight?: 1 | 2 | 3 }>;
   };
-  /** How much the answer may carry; see `Effort`. Default "low". */
+  /** How many results the answer may carry; see `Effort`. Default "low". */
   effort?: Effort;
+  /**
+   * What each result carries, and so its price. "basic" (default): 1 credit
+   * per 50 results. "full": 1 per 20, with images, coordinates, page details
+   * and detailed host descriptions. Either way, 1 more for the choosing.
+   */
+  detail?: Detail;
   /** Leave it out: as many as the ask has answers, never fewer than 50, never more than `effort` carries. */
   limit?: number;
   /**
    * true: a `reason` on every result that answers the ask, 2 credits per 50
-   * and a few seconds more. false: none. Left out, `effort` decides: none at
-   * "low" and "medium", the first 50 at "high".
+   * and a few seconds more. Left out: none.
    */
   reasons?: boolean;
-  /** false leaves `link` off every result, and off the price. */
+  /** false leaves `link` off every result. The price is the same. */
   links?: boolean;
-  /** true: images on every result; false: on none. Left out, `effort` decides. */
+  /** false leaves `images` off a "full" answer. true is refused on a "basic" one. */
   images?: boolean;
   include?: Includable[];
   cursor?: string;
@@ -155,6 +180,7 @@ export interface Place {
   neighborhood: string | null;
   borough?: string | null;
   city?: string | null;
+  /** On Search, with `detail: "full"`. */
   lat?: number | null;
   lng?: number | null;
   [key: string]: unknown;
@@ -188,6 +214,7 @@ export interface Experience {
   price: { min: number | null; max: number | null; currency: string | null; is_free: boolean | null } | null;
   /** `links`: only on an experience with a single occurrence, that occurrence's one or two pages. */
   booking: { primary_link: string | null; links?: string[]; registration_required?: string | null; [key: string]: unknown };
+  /** On Search, with `detail: "full"`. */
   media?: { images: Image[] } | null;
   matched_requirements?: string[];
   [key: string]: unknown;
@@ -198,6 +225,8 @@ export interface SearchResponse {
   meta: {
     /** Credits this call cost. */
     credits_charged: number;
+    /** On Search: what each result carries. */
+    detail?: Detail;
     /** Pass as `cursor` for the next page; null on the last. */
     next_cursor?: string | null;
     /** How the request was read. Check `area_scope` before saying "in Williamsburg". */
@@ -217,21 +246,21 @@ export interface AskResult {
   title: string;
   /** true when it answers the ask; false when it is only near it. Recommend the first group. */
   fits?: boolean;
-  /** One sentence to the end user, safe to show as is. Present where `reasons` / `effort` put one. */
+  /** One sentence to the end user, safe to show as is. Present with `reasons: true`, on results that answer the ask. */
   reason?: string | null;
   start: string | null;
   end: string | null;
   timezone?: string | null;
   ongoing?: boolean;
-  /** `links`: the occurrence's one or two pages, the official page first. Absent on a row past the ones `links` paid for. */
+  /** `links`: the occurrence's one or two pages, the official page first. `links` is absent with `links: false`. */
   matched_timeslots?: Array<{ start: string; end: string | null; links?: string[] }>;
   location: Place | null;
   distance_mi?: number | null;
   /** The price, ready to show: "Free", "$25", "$10–$40", "From $25", "Up to $40". Null when unknown. */
   price_label?: string | null;
   link?: string | null;
-  /** Empty on the results `effort` / `images` leave them off. */
-  images: string[];
+  /** With `detail: "full"`. The cover first. */
+  images?: string[];
   summary: string | null;
   [key: string]: unknown;
 }
@@ -256,8 +285,9 @@ export interface AskResponse {
   next_cursor?: string | null;
   meta: {
     credits_charged: number;
-    /** The effort the answer was laid out at. */
     effort?: Effort;
+    /** Which row was answered. */
+    detail?: Detail;
     results_delivered?: number;
     /** How many results answer the ask in all. */
     results_fitting?: number;

@@ -25,7 +25,7 @@ import type {
   UsageResponse,
 } from "./types.js";
 
-export const VERSION = "0.4.0";
+export const VERSION = "0.5.0";
 const DEFAULT_BASE_URL = "https://api.syncso.com/v1";
 
 export interface ClientOptions {
@@ -103,7 +103,7 @@ export class SyncSo {
     this.fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);
   }
 
-  /** Events and things to do for a query, place and time, ranked. 1 credit per 50 results. */
+  /** Events and things to do for a query, place and time, ranked. 1 credit per 50 results, or per 20 with `detail: "full"`. */
   search(body: SearchRequest): Promise<SearchResponse> {
     return this.request("POST", "/search", body);
   }
@@ -115,8 +115,8 @@ export class SyncSo {
 
   /**
    * Local Life Intelligence: what someone wants, in a sentence, answered
-   * ranked; `reasons: true` adds a sentence on why each fits, and `effort`
-   * sets how much comes back and what it costs. Send the whole ask as one
+   * ranked. `effort` sets how many results, `detail` what each carries, and
+   * `reasons: true` adds a sentence on why each fits. Send the whole ask as one
    * `message`, and show the results in the order they come back.
    */
   intelligence(body: AskRequest): Promise<AskResponse> {
