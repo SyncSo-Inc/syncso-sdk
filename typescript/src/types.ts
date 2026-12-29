@@ -12,7 +12,11 @@ export type Location =
   | {
       /** "New York", "San Francisco"; aliases like "NYC" and "SF" work. */
       city: string;
-      /** A neighborhood or borough inside `city`, e.g. "Williamsburg". */
+      /**
+       * A neighborhood or borough inside `city`, e.g. "Williamsburg". A
+       * neighborhood search also covers 5 miles around it: each result's
+       * `location.in_area` says whether it is in the neighborhood itself.
+       */
       area_text?: string;
       point?: never;
     }
@@ -183,6 +187,12 @@ export interface Place {
   /** On Search, with `detail: "full"`. */
   lat?: number | null;
   lng?: number | null;
+  /**
+   * On a Search that sent `area_text` naming a neighborhood or borough: true
+   * when the place is inside that area's boundary, false when it is near it.
+   * Absent on every other search.
+   */
+  in_area?: boolean;
   [key: string]: unknown;
 }
 
@@ -231,6 +241,12 @@ export interface SearchResponse {
     next_cursor?: string | null;
     /** How the request was read. Check `area_scope` before saying "in Williamsburg". */
     normalized?: Record<string, unknown>;
+    /**
+     * On a Search that sent `area_text` naming a neighborhood or borough: how
+     * many results on this page are in that area and how many are near it.
+     * They are not grouped; the order is by relevance.
+     */
+    area_results?: { in_area: number; nearby: number };
     /** True when the place is outside the cities we cover; `coverage.message` says so. */
     out_of_area?: boolean;
     coverage?: { cities: string[]; message: string };
